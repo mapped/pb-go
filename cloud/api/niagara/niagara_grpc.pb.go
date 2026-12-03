@@ -45,6 +45,8 @@ const (
 	NiagaraService_Ping_FullMethodName                        = "/mapped.cloud.api.niagara.NiagaraService/Ping"
 	NiagaraService_SearchChildComponents_FullMethodName       = "/mapped.cloud.api.niagara.NiagaraService/SearchChildComponents"
 	NiagaraService_UpdateObservabilitySettings_FullMethodName = "/mapped.cloud.api.niagara.NiagaraService/UpdateObservabilitySettings"
+	NiagaraService_WritePoints_FullMethodName                 = "/mapped.cloud.api.niagara.NiagaraService/WritePoints"
+	NiagaraService_ReadPoints_FullMethodName                  = "/mapped.cloud.api.niagara.NiagaraService/ReadPoints"
 )
 
 // NiagaraServiceClient is the client API for NiagaraService service.
@@ -71,6 +73,10 @@ type NiagaraServiceClient interface {
 	SearchChildComponents(ctx context.Context, in *SearchChildComponentsRequest, opts ...grpc.CallOption) (*SearchChildComponentsResponse, error)
 	// Update the observability settings for the station, such as log level and flush parameters.
 	UpdateObservabilitySettings(ctx context.Context, in *UpdateObservabilitySettingsRequest, opts ...grpc.CallOption) (*UpdateObservabilitySettingsResponse, error)
+	// Set or release a priority level on writable points, and report the state read back after the write.
+	WritePoints(ctx context.Context, in *WritePointsRequest, opts ...grpc.CallOption) (*WritePointsResponse, error)
+	// Read the current value, status and priority levels of points.
+	ReadPoints(ctx context.Context, in *ReadPointsRequest, opts ...grpc.CallOption) (*ReadPointsResponse, error)
 }
 
 type niagaraServiceClient struct {
@@ -171,6 +177,24 @@ func (c *niagaraServiceClient) UpdateObservabilitySettings(ctx context.Context, 
 	return out, nil
 }
 
+func (c *niagaraServiceClient) WritePoints(ctx context.Context, in *WritePointsRequest, opts ...grpc.CallOption) (*WritePointsResponse, error) {
+	out := new(WritePointsResponse)
+	err := c.cc.Invoke(ctx, NiagaraService_WritePoints_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *niagaraServiceClient) ReadPoints(ctx context.Context, in *ReadPointsRequest, opts ...grpc.CallOption) (*ReadPointsResponse, error) {
+	out := new(ReadPointsResponse)
+	err := c.cc.Invoke(ctx, NiagaraService_ReadPoints_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NiagaraServiceServer is the server API for NiagaraService service.
 // All implementations must embed UnimplementedNiagaraServiceServer
 // for forward compatibility
@@ -195,6 +219,10 @@ type NiagaraServiceServer interface {
 	SearchChildComponents(context.Context, *SearchChildComponentsRequest) (*SearchChildComponentsResponse, error)
 	// Update the observability settings for the station, such as log level and flush parameters.
 	UpdateObservabilitySettings(context.Context, *UpdateObservabilitySettingsRequest) (*UpdateObservabilitySettingsResponse, error)
+	// Set or release a priority level on writable points, and report the state read back after the write.
+	WritePoints(context.Context, *WritePointsRequest) (*WritePointsResponse, error)
+	// Read the current value, status and priority levels of points.
+	ReadPoints(context.Context, *ReadPointsRequest) (*ReadPointsResponse, error)
 	mustEmbedUnimplementedNiagaraServiceServer()
 }
 
@@ -231,6 +259,12 @@ func (UnimplementedNiagaraServiceServer) SearchChildComponents(context.Context, 
 }
 func (UnimplementedNiagaraServiceServer) UpdateObservabilitySettings(context.Context, *UpdateObservabilitySettingsRequest) (*UpdateObservabilitySettingsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateObservabilitySettings not implemented")
+}
+func (UnimplementedNiagaraServiceServer) WritePoints(context.Context, *WritePointsRequest) (*WritePointsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method WritePoints not implemented")
+}
+func (UnimplementedNiagaraServiceServer) ReadPoints(context.Context, *ReadPointsRequest) (*ReadPointsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReadPoints not implemented")
 }
 func (UnimplementedNiagaraServiceServer) mustEmbedUnimplementedNiagaraServiceServer() {}
 
@@ -425,6 +459,42 @@ func _NiagaraService_UpdateObservabilitySettings_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NiagaraService_WritePoints_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WritePointsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NiagaraServiceServer).WritePoints(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NiagaraService_WritePoints_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NiagaraServiceServer).WritePoints(ctx, req.(*WritePointsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NiagaraService_ReadPoints_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadPointsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NiagaraServiceServer).ReadPoints(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NiagaraService_ReadPoints_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NiagaraServiceServer).ReadPoints(ctx, req.(*ReadPointsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // NiagaraService_ServiceDesc is the grpc.ServiceDesc for NiagaraService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -471,6 +541,14 @@ var NiagaraService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateObservabilitySettings",
 			Handler:    _NiagaraService_UpdateObservabilitySettings_Handler,
+		},
+		{
+			MethodName: "WritePoints",
+			Handler:    _NiagaraService_WritePoints_Handler,
+		},
+		{
+			MethodName: "ReadPoints",
+			Handler:    _NiagaraService_ReadPoints_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
